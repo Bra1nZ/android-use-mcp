@@ -144,6 +144,35 @@ def element_label(item: dict) -> str:
     return label if len(label) <= 38 else label[:35] + "..."
 
 
+def safe_rows(snapshot: dict) -> list[tuple[dict, str]]:
+    """Rows worth showing in a public recording, without account headers.
+
+    A settings screen often puts the signed-in name next to the account address.
+    Both share a tap point, so dropping the tap point of an account-like row
+    hides the name as well. Rows without an inherited tap point add little.
+    """
+    labelled = [(item, element_label(item)) for item in snapshot.get("elements", [])]
+    private_taps = {
+        tuple(item["tap"])
+        for item, label in labelled
+        if item.get("tap")
+        and ("@" in label or "account" in label.casefold() or "аккаунт" in label.casefold())
+    }
+    rows: list[tuple[dict, str]] = []
+    seen: set[tuple[int, int]] = set()
+    for item, label in labelled:
+        tap = item.get("tap")
+        if not label or not tap:
+            continue
+        if item.get("tap_from") not in ("self", "parent") and not item.get("clickable"):
+            continue
+        if tuple(tap) in seen or tuple(tap) in private_taps:
+            continue
+        seen.add(tuple(tap))
+        rows.append((item, label))
+    return rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compact MCP demo transcript.")
     parser.add_argument("--mask-addresses", action="store_true")
@@ -167,7 +196,9 @@ def main() -> int:
 
         prompt("tools/list")
         tools = [tool["name"] for tool in client.call("tools/list")["tools"]]
-        say(f"  {GREEN}ok{RESET} {len(tools)} tools: {', '.join(tools)}")
+        say(f"  {GREEN}ok{RESET} {len(tools)} tools")
+        say(f"  {DIM}{', '.join(tools[:7])}{RESET}")
+        say(f"  {DIM}{', '.join(tools[7:])}{RESET}")
 
         prompt("android.connect")
         status = client.tool("status")
@@ -202,10 +233,11 @@ def main() -> int:
             f"  {CYAN}{snapshot.get('package')}{RESET} · "
             f"{snapshot.get('screen')} · {snapshot.get('element_count')} elements"
         )
-        clickable = [item for item in snapshot["elements"] if item.get("clickable")]
-        for item in clickable[:6]:
-            label = element_label(item)
+        rows = safe_rows(snapshot)
+        for item, label in rows[:6]:
             say(f"  {DIM}{item['ref']:<4}{RESET} {label!r:<40} {DIM}tap {item['tap']}{RESET}")
+        if len(rows) > 6:
+            say(f"  {DIM}... {len(rows) - 6} more rows{RESET}")
 
         search = next(
             (
@@ -243,16 +275,25 @@ def main() -> int:
         try:
             client.tool("type", {"text": "привет"})
         except ToolFailure as exc:
-            say(f"  {RED}rejected{RESET} {exc}")
+            message = str(exc)
+            try:
+                message = json.loads(message).get("error", message)
+            except json.JSONDecodeError:
+                pass
+            first, _, rest = message.partition(". ")
+            say(f"  {RED}rejected{RESET} {first}.")
+            if rest:
+                say(f"  {DIM}{rest}{RESET}")
         else:
             say(f"  {RED}unexpected{RESET} non-ASCII input was accepted")
             return 2
 
         prompt("android.screenshot")
         shot = client.tool("screenshot")
+        say(f"  {GREEN}ok{RESET} {display(shot['path'])}")
         say(
-            f"  {GREEN}ok{RESET} {display(shot['path'])} · "
-            f"{shot['width']}x{shot['height']} · {shot['bytes']} bytes · no image in context"
+            f"  {DIM}{shot['width']}x{shot['height']} · {shot['bytes']} bytes · "
+            f"image stays on disk{RESET}"
         )
 
         prompt("android.press key=home")

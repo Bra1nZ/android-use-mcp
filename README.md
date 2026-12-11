@@ -207,6 +207,13 @@ Details: [`docs/architecture.md`](docs/architecture.md).
 
 ## What it looks like
 
+![An agent connects, observes the Settings tree, taps by ref, types a query, then goes home](assets/demo.gif)
+
+The recording is one real MCP session, produced by
+[`examples/demo_client.py`](examples/demo_client.py): a small stdio client, no
+agent framework. Only the LAN address, the home path, and the signed-in account
+row are masked.
+
 The live integration test exercises the same loop an agent uses:
 
 ```text
