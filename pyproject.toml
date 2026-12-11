@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "android-use-mcp"
+version = "0.1.0"
+description = "MCP server that lets an AI agent observe and operate a real Android phone over ADB, text-first."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Bra1nZ" }]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "android",
+  "adb",
+  "computer-use",
+  "ai-agents",
+  "accessibility",
+  "uiautomator",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.scripts]
+android-use = "android_use.cli:main"
+android-use-mcp = "android_use.server:main"
+
+[project.urls]
+Homepage = "https://github.com/Bra1nZ/android-use-mcp"
+Issues = "https://github.com/Bra1nZ/android-use-mcp/issues"
+
+[tool.setuptools]
+packages = ["android_use"]

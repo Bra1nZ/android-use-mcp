@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "android": {
+      "command": "python3",
+      "args": ["/absolute/path/to/android-use-mcp/run_server.py"],
+      "env": {
+        "ADB_PATH": "/absolute/path/to/platform-tools/adb",
+        "ANDROID_USE_STATE": "/home/you/.cache/android-use/connection.json"
+      }
+    }
+  }
+}

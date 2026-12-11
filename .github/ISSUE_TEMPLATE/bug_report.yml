@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, device serials, personal chat content, or proxy
+        credentials. Replace them with placeholders.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The tool call, the response, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. call observe
+        2. tap ref e5
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, ADB version, phone model, Android version, wired or wireless.
+      placeholder: "Linux 6.12, Python 3.11.2, platform-tools 37.0.3, Pixel 8 / Android 15, wireless"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized output
+      description: Tool output, `adb devices -l`, or logcat with personal data removed.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed personal data and secrets from this report.
+          required: true
+        - label: I ran the unit tests and they pass.
