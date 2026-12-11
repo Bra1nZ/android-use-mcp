@@ -1,6 +1,6 @@
 <div align="center">
 
-# android-use
+<img src="assets/banner.png" alt="android-use — text-first computer use for real Android phones" width="100%">
 
 **Give an AI agent hands on a real Android phone — through the accessibility tree, not pixels.**
 
