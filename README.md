@@ -28,8 +28,8 @@ Android app  ──uiautomator──▶  compact tree + refs  ──▶  MCP std
 ```
 
 > **Status: early, but used for real work.** The evidence in this repository
-> comes from one physical device (Samsung Galaxy Note 10 Lite, Android 13) on a
-> Russian-locale network. See the [claim ledger](docs/evidence.md) for exactly
+> comes from one physical device (Samsung Galaxy Note 10 Lite, Android 13) with a
+> Russian locale. See the [claim ledger](docs/evidence.md) for exactly
 > what was exercised and what was not. Treat this as a working prototype, not a
 > hardened automation platform.
 
@@ -49,8 +49,8 @@ input.
 
 - **Text-first perception.** A `uiautomator` dump becomes a compact tree with
   `ref`s, labels, resource ids, bounds, and tap points.
-- **One tool call, one action.** Every action returns a fresh snapshot, so refs
-  never go stale inside a loop.
+- **A fresh snapshot after every action.** Each action rebuilds the tree and its
+  refs; an unknown or disabled ref fails before ADB is called.
 - **Zero-dependency server.** Python 3.11+ standard library only. No pip
   packages, no Node, no emulator.
 - **Finds the phone by itself.** Reuses the attached device, tries the cached
@@ -69,8 +69,8 @@ input.
 
 ### Requirements
 
-- Android 9+ with **Developer options** and **Wireless debugging** (USB ADB also
-  works).
+- Android 9+ (tested on 13) with **Developer options** enabled. Wireless
+  debugging needs Android 11+; USB ADB works on older versions.
 - `adb` from [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)
   on the machine running the agent.
 - Python 3.11+.
@@ -211,8 +211,8 @@ Details: [`docs/architecture.md`](docs/architecture.md).
 
 The recording is one real MCP session, produced by
 [`examples/demo_client.py`](examples/demo_client.py): a small stdio client, no
-agent framework. Only the LAN address, the home path, and the signed-in account
-row are masked.
+agent framework. Only the LAN address and the home path are masked; the
+signed-in account row is omitted from the visible rows.
 
 The live integration test exercises the same loop an agent uses:
 
