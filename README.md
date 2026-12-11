@@ -10,7 +10,7 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio-6f42c1)](#connect-it-to-your-agent)
 [![license](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-[Quick start](#quick-start) · [Tools](#tools) · [How it works](#how-it-works) · [Docs](#documentation) · [Security](#security-model) · [Evidence](docs/evidence.md)
+[Quick start](#quick-start) · [Demo](#what-it-looks-like) · [Tools](#tools) · [How it works](#how-it-works) · [Docs](#documentation) · [Security](#security-model) · [Evidence](docs/evidence.md)
 
 </div>
 
