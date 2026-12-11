@@ -8,6 +8,7 @@
 [![python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![dependencies](https://img.shields.io/badge/runtime%20dependencies-none-2ea44f)](#requirements)
 [![MCP](https://img.shields.io/badge/MCP-stdio-6f42c1)](#connect-it-to-your-agent)
+[![Glama](https://glama.ai/mcp/servers/Bra1nZ/android-use-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Bra1nZ/android-use-mcp)
 [![license](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 [Quick start](#quick-start) · [Demo](#what-it-looks-like) · [Tools](#tools) · [How it works](#how-it-works) · [Docs](#documentation) · [Security](#security-model) · [Evidence](docs/evidence.md)
