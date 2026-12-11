@@ -12,7 +12,7 @@ Android 13 (SDK 33), Russian locale, wireless ADB over a VM behind NAT.
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
-Result: **25 tests, OK** (parser, state, selection, pairing).
+Result: **32 tests, OK** (parser, state, selection, pairing, focus/keyguard).
 
 The live integration test needs a connected device and launches Settings:
 
@@ -82,6 +82,7 @@ product-wide guarantee. `open` means no executed evidence yet.
 | C-19 | A screenshot can be saved locally without returning image data. | `exec-out screencap -p`, write PNG, return path/dimensions. | The MCP tool returned `path`, `width` 1080, `height` 2400, and `bytes` with no image content. | SM-N980F, Android 13. | tested | Files accumulate; not a visual assertion. | 2026-12-11 |
 | C-20 | The MCP surface has no arbitrary shell tool. | Bounded tool catalog; package/activity validation; constant ADB arguments. | Code review of `server.py`, `adb.py`, `connection.py`. | Local trusted process. | reviewed | ADB is powerful; this is not a sandbox or an authorization boundary. | 2026-12-11 |
 | C-21 | No local emulator was used. | Environment check. | `/dev/kvm` absent; the reference setup used a physical phone. | This Linux VM. | tested | A physical device or a KVM-capable host is required. | 2026-12-11 |
+| C-22 | A keyguard bouncer is reported as locked even when it exposes a keypad tree. | `screen_state` checks `isKeyguardShowing` in `dumpsys window`; `observe` adds an unlock hint for a system-UI overlay. | Live Bouncer window: `lockscreen: true`; `observe` returned 38 keypad elements plus the unlock hint. Unit tests cover bouncer, app, and dozing dumps. | SM-N980F, Android 13. | tested | Detection is OEM-flavored; the bridge still cannot unlock the phone. | 2026-12-11 |
 
 ## Open claims and residual risk
 

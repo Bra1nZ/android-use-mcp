@@ -26,6 +26,7 @@ THREADTIME_PRIORITY_RE = re.compile(
     r"^\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d+\s+\d+\s+\d+\s+([VDIWEF])\s"
 )
 FOCUS_RE = re.compile(r"u\d+\s+([A-Za-z0-9_.]+)/([A-Za-z0-9_.$]+)")
+WINDOW_NAME_RE = re.compile(r"u\d+\s+([^{}]+)\}")
 DISCONNECT_MARKERS = (
     "device offline",
     "no devices/emulators found",
@@ -169,27 +170,65 @@ class AndroidDevice:
 
     def current_focus(self) -> dict[str, Any]:
         out = self.shell("dumpsys", "window")
+        window_name: str | None = None
+        focused_app: dict[str, Any] | None = None
         for line in out.splitlines():
-            if "mCurrentFocus=" not in line and "mFocusedApp=" not in line:
-                continue
-            match = FOCUS_RE.search(line)
-            if match:
-                package, activity = match.groups()
-                return {
-                    "package": package,
-                    "activity": activity,
-                    "component": f"{package}/{activity}",
-                }
+            if "mCurrentFocus=" in line:
+                match = FOCUS_RE.search(line)
+                if match:
+                    package, activity = match.groups()
+                    return {
+                        "package": package,
+                        "activity": activity,
+                        "component": f"{package}/{activity}",
+                    }
+                # A dialog such as the keyguard bouncer has a window but no
+                # package/activity suffix; keep it so observe can name it.
+                window = WINDOW_NAME_RE.search(line)
+                if window:
+                    window_name = window.group(1).strip()
+            elif "mFocusedApp=" in line and focused_app is None:
+                match = FOCUS_RE.search(line)
+                if match:
+                    package, activity = match.groups()
+                    focused_app = {
+                        "package": package,
+                        "activity": activity,
+                        "component": f"{package}/{activity}",
+                    }
+        if focused_app:
+            focused_app["window"] = window_name
+            return focused_app
+        if window_name:
+            return {
+                "package": None,
+                "activity": None,
+                "component": None,
+                "window": window_name,
+            }
         return {"package": None, "activity": None, "component": None}
 
-    def screen_state(self) -> dict[str, Any]:
+    def screen_state(self, window_dump: str | None = None) -> dict[str, Any]:
         out = self.shell("dumpsys", "power")
         match = re.search(r"mWakefulness=(\w+)", out)
         wakefulness = match.group(1) if match else "Unknown"
+        # dumpsys power does not report the keyguard on every OEM build, so
+        # ask the window manager as well. Samsung keeps isKeyguardShowing here.
+        window = (
+            window_dump if window_dump is not None else self.shell("dumpsys", "window")
+        )
+        lockscreen = "mDreamingLockscreen=true" in out or any(
+            marker in window
+            for marker in (
+                "mDreamingLockscreen=true",
+                "mShowingLockscreen=true",
+                "isKeyguardShowing=true",
+            )
+        )
         return {
             "wakefulness": wakefulness,
             "awake": wakefulness == "Awake",
-            "lockscreen": "mDreamingLockscreen=true" in out,
+            "lockscreen": lockscreen,
         }
 
     def status(self) -> dict[str, Any]:

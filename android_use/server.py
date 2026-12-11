@@ -87,7 +87,8 @@ class Session:
             except Exception as exc:  # screenshot is optional
                 snapshot["screenshot_error"] = str(exc)
 
-        if not snapshot["elements"]:
+        overlay = bool(snapshot["elements"]) and snapshot.get("root_package") == "com.android.systemui"
+        if not snapshot["elements"] or overlay:
             screen_state: dict[str, Any] | None = None
             try:
                 screen_state = self.device.screen_state()
@@ -95,7 +96,7 @@ class Session:
             except Exception as exc:  # the hint is best-effort
                 snapshot["screen_state_error"] = str(exc)
 
-            if screen_state and not screen_state["awake"]:
+            if not snapshot["elements"] and screen_state and not screen_state["awake"]:
                 snapshot["hint"] = (
                     "The screen is off, so the accessibility tree is empty. Call "
                     "press with key=wakeup, then observe again. If a lock screen "
@@ -105,6 +106,12 @@ class Session:
                 snapshot["hint"] = (
                     "The screen is locked, so app content may be hidden. Ask the "
                     "user to unlock the phone, then observe again."
+                )
+            elif overlay:
+                snapshot["hint"] = (
+                    "A system UI surface (lock screen, notification shade, quick "
+                    "settings, or a dialog) is covering the app. Press back or home, "
+                    "or ask the user to dismiss it, then observe again."
                 )
             else:
                 snapshot["hint"] = (

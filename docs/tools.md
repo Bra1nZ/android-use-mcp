@@ -40,8 +40,9 @@ when present, `text`, `desc`, `id`, `tap`, `tap_from`, `long_clickable`,
   any action.
 - `tap` is the centre of the element when it is clickable, otherwise the centre
   of the nearest clickable ancestor. `tap_from` is `self`, `parent`, or `none`.
-- If the screen is off or locked, the response contains `screen_state` and a
-  `hint` instead of silently returning an empty list.
+- If the screen is off, the response contains `screen_state` and a `hint`. A
+  locked screen or a system-UI overlay (keyguard, shade, dialog) adds the same
+  fields even when the tree has elements, because a keypad is not the app.
 
 ## tap
 
